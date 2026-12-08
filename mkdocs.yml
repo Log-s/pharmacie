@@ -50,6 +50,7 @@ nav:
       - Fiches: user/fiches.md
       - Annexes: user/annexes.md
       - Administration: user/administration.md
+      - Templates au format XML: user/templates-xml.md
       - Questions fréquentes: user/faq.md
   - Documentation technique:
       - dev/index.md

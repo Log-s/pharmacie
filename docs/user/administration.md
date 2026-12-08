@@ -55,6 +55,10 @@ Réglages communs : **Libellé**, **Champ obligatoire**, **Aide** (affichée sou
 des champs « si l'option est cochée » : ils n'apparaissent dans la fiche que lorsque l'option est
 cochée ou choisie. Supprimer une option supprime aussi ses sous-champs.
 
+**Import et export XML.** Le menu **XML** de l'éditeur exporte la structure dans un fichier ou la
+remplace par celle d'un fichier, par exemple rédigé par une IA : voir
+[Templates au format XML](templates-xml.md).
+
 ### Versions
 
 Chaque publication crée une version figée. Les fiches restent liées à la version qui a servi à

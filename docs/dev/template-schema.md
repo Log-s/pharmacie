@@ -4,6 +4,7 @@ A template version stores one tree in `template_versions.schema_json`. The Pydan
 `backend/app/schemas/template_schema.py::TemplateTree` is the source of truth; the server validates
 every publish with it. The front mirrors it in zod from the generated JSON Schema
 `frontend/src/templates/template.schema.json`.
+The editor also exports and imports it as XML (`frontend/src/templates/xml.ts`, format: [user guide](../user/templates-xml.md)).
 
 ## Root
 

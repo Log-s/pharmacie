@@ -168,6 +168,25 @@ test('admin : crée un template avec sous-champ conditionnel et annexe, puis le 
   await expect(admin.getByText('À jour.')).toBeVisible()
 })
 
+test('admin : exporte le template en XML, ajoute un champ sans id et réimporte le fichier', async () => {
+  await admin.getByRole('button', { name: 'XML', exact: true }).click()
+  const [download] = await Promise.all([admin.waitForEvent('download'), admin.getByRole('menuitem', { name: 'Exporter la structure' }).click()])
+  expect(download.suggestedFilename()).toBe(`${TEMPLATE}.xml`)
+  const xml = readFileSync(await download.path(), 'utf8')
+  expect(xml).toContain(`<template name="${TEMPLATE}">`)
+  expect(xml).toMatch(/<checkbox_group id="[0-9a-f-]{36}" label="Contrôles effectués"/)
+
+  // As an AI would: keep the ids, add a field without one.
+  const edited = xml.replace('</template>', '  <text label="Remarque" multiline="true"/>\n</template>')
+  await admin.locator('input[type="file"]').setInputFiles({ name: 'modifie.xml', mimeType: 'application/xml', buffer: Buffer.from(edited) })
+  await toast(admin, /Structure importée/)
+  await expect(admin.getByRole('region', { name: 'Aperçu de la fiche' }).getByLabel('Remarque')).toBeVisible()
+
+  await admin.getByRole('button', { name: 'Publier la version 2' }).click()
+  await toast(admin, /Version 2 publiée/)
+  await expect(admin.getByText('À jour.')).toBeVisible()
+})
+
 test('utilisateur : connexion et choix du profil', async () => {
   await login(user, 'Utilisateur', USER_PASSWORD)
   await expect(user).toHaveURL(/\/profil$/)

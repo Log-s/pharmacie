@@ -1,8 +1,8 @@
 import { useMutation } from '@tanstack/react-query'
 import { format } from 'date-fns'
 import { fr } from 'date-fns/locale'
-import { ArchiveIcon, CircleAlertIcon, HistoryIcon, MousePointerClickIcon } from 'lucide-react'
-import { type FormEvent, useEffect, useMemo, useState } from 'react'
+import { ArchiveIcon, ChevronDownIcon, CircleAlertIcon, DownloadIcon, FileCodeIcon, HistoryIcon, MousePointerClickIcon, UploadIcon } from 'lucide-react'
+import { type FormEvent, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useBlocker, useNavigate, useParams } from 'react-router'
 import { toast } from 'sonner'
 import { PageHeader } from '@/components/PageHeader'
@@ -22,6 +22,7 @@ import {
 import { Badge } from '@/components/ui/badge'
 import { Button, buttonVariants } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
+import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu'
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from '@/components/ui/dialog'
 import { Empty, EmptyDescription, EmptyHeader, EmptyMedia, EmptyTitle } from '@/components/ui/empty'
 import { Field, FieldError, FieldLabel } from '@/components/ui/field'
@@ -36,6 +37,7 @@ import { PropertiesPanel, type NodeIssue } from '@/templates/editor/PropertiesPa
 import { findNode, issueTarget } from '@/templates/editor/tree'
 import { TreeEditor } from '@/templates/editor/TreeEditor'
 import { templateTree, walk, type TemplateTree } from '@/templates/schema'
+import { treeToXml, xmlToTree } from '@/templates/xml'
 
 /** `/templates/nouveau` (name, then the editor) and `/templates/:templateId` (the editor). */
 export default function TemplateEditorPage() {
@@ -198,6 +200,13 @@ function Editor({ template }: { template: TemplateDetail }) {
     requestAnimationFrame(() => document.getElementById('publication-errors')?.focus())
   }
 
+  const onImport = (imported: TemplateTree) => {
+    change(imported)
+    setSelectedId(null)
+    setChecked(true) // show what the file got wrong right away
+    toast.success('Structure importée\u00a0: vérifiez-la dans l\'aperçu, puis publiez.')
+  }
+
   // Unsaved draft: confirm before leaving the page (in-app navigation and tab close).
   const blocker = useBlocker(({ currentLocation, nextLocation }) => dirty && currentLocation.pathname !== nextLocation.pathname)
   useEffect(() => {
@@ -218,6 +227,7 @@ function Editor({ template }: { template: TemplateDetail }) {
         description="Construisez la structure de la fiche ; l'aperçu montre ce que l'équipe remplira. Chaque publication crée une nouvelle version."
         actions={
           <>
+            <XmlMenu name={template.name} tree={tree} dirty={dirty} onImport={onImport} />
             <VersionHistory template={template} dirty={dirty} />
             {!archived && <ArchiveButton template={template} />}
             <Button size="lg" onClick={onPublish} disabled={publish.isPending || !dirty}>
@@ -365,6 +375,67 @@ function Editor({ template }: { template: TemplateDetail }) {
             <AlertDialogCancel>Rester sur l'éditeur</AlertDialogCancel>
             <AlertDialogAction variant="destructive" onClick={() => blocker.proceed?.()}>
               Quitter sans publier
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </>
+  )
+}
+
+/** Export the draft as XML, or replace it with an XML file (format: docs/user/templates-xml.md). */
+function XmlMenu({ name, tree, dirty, onImport }: { name: string; tree: TemplateTree; dirty: boolean; onImport: (tree: TemplateTree) => void }) {
+  const input = useRef<HTMLInputElement>(null)
+  const [pending, setPending] = useState<TemplateTree | null>(null)
+  const exportXml = () => {
+    const url = URL.createObjectURL(new Blob([treeToXml(name, tree)], { type: 'application/xml' }))
+    const link = document.createElement('a')
+    link.href = url
+    link.download = `${name}.xml`
+    link.click()
+    URL.revokeObjectURL(url)
+  }
+  const read = async (file: File | undefined) => {
+    if (input.current) input.current.value = '' // the same file can be picked again after a fix
+    if (!file) return
+    try {
+      const imported = xmlToTree(await file.text())
+      if (dirty) setPending(imported)
+      else onImport(imported)
+    } catch (error) {
+      toast.error(`Import impossible\u00a0: ${(error as Error).message}`)
+    }
+  }
+  return (
+    <>
+      <DropdownMenu>
+        <DropdownMenuTrigger className={buttonVariants({ variant: 'outline', size: 'lg' })}>
+          <FileCodeIcon data-icon="inline-start" />
+          XML
+          <ChevronDownIcon data-icon="inline-end" />
+        </DropdownMenuTrigger>
+        <DropdownMenuContent align="end">
+          <DropdownMenuItem onSelect={exportXml}>
+            <DownloadIcon />
+            Exporter la structure
+          </DropdownMenuItem>
+          <DropdownMenuItem onSelect={() => input.current?.click()}>
+            <UploadIcon />
+            Importer un fichier…
+          </DropdownMenuItem>
+        </DropdownMenuContent>
+      </DropdownMenu>
+      <input ref={input} type="file" accept=".xml,application/xml,text/xml" hidden onChange={(event) => read(event.target.files?.[0])} />
+      <AlertDialog open={!!pending} onOpenChange={(open) => !open && setPending(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Remplacer les modifications non publiées&nbsp;?</AlertDialogTitle>
+            <AlertDialogDescription>La structure importée remplace celle en cours d'édition. Les versions publiées ne changent pas.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Annuler</AlertDialogCancel>
+            <AlertDialogAction variant="destructive" onClick={() => pending && onImport(pending)}>
+              Remplacer
             </AlertDialogAction>
           </AlertDialogFooter>
         </AlertDialogContent>
