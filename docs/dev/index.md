@@ -7,7 +7,7 @@ anglais, comme les commentaires du code.
 ## Vue d'ensemble
 
 ```
-navigateur ──HTTPS──> nginx (hôte) ──HTTP:${HTTP_PORT:-8080}──> proxy (Caddy, front compilé dans /srv)
+navigateur ──HTTPS──> nginx (hôte) ──HTTP:${HTTP_PORT:-8003}──> proxy (Caddy, front compilé dans /srv)
                                             │ /api/*            réseau « front »
                                             ▼
                                      api (FastAPI/uvicorn :8000, uid 10001)

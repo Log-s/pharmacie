@@ -18,7 +18,7 @@ n'écoute qu'en HTTP ; le HTTPS est assuré par nginx ([Déployer](deploiement.m
 
 | Variable | Défaut | Rôle |
 |---|---|---|
-| `HTTP_PORT` | `8080` | port HTTP publié sur l'hôte (`make e2e` : 18080, `make smoke` : 18081) |
+| `HTTP_PORT` | `8003` | port HTTP publié sur l'hôte (`make e2e` : 18080, `make smoke` : 18081) |
 | `HTTP_BIND` | `127.0.0.1` | adresse d'écoute du port publié ; nginx sur l'hôte s'y connecte |
 
 ## Application (service `api`)

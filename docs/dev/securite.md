@@ -2,7 +2,7 @@
 
 ## Transport et en-têtes
 
-- **HTTPS par nginx.** La pile n'écoute qu'en HTTP, sur `127.0.0.1:8080` par défaut ; nginx, sur
+- **HTTPS par nginx.** La pile n'écoute qu'en HTTP, sur `127.0.0.1:8003` par défaut ; nginx, sur
   l'hôte, termine le TLS et ajoute HSTS ([Configurer nginx](deploiement.md#configurer-nginx)).
 - **En-têtes** (`Caddyfile`) : CSP `default-src 'self'` (aucune ressource tierce ; styles
   `'unsafe-inline'` seulement, pour les primitives Radix) avec `frame-ancestors 'none'`,

@@ -1,5 +1,5 @@
 # Plain HTTP on HTTP_BIND:HTTP_PORT (make up); HTTPS is terminated by nginx in front.
-HTTP_PORT ?= 8080
+HTTP_PORT ?= 8003
 HTTP_BIND ?= 127.0.0.1
 # Other host ports: API_DEV_PORT / VITE_PORT (make dev). Runs on rootless podman + podman-compose.
 SHELL := /usr/bin/env bash

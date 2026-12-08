@@ -37,7 +37,7 @@ podman info --format '{{.Host.Security.Rootless}}'   # true
 
 ### Port HTTP
 
-La pile n'écoute qu'en HTTP, sur `HTTP_BIND:HTTP_PORT` (défaut `127.0.0.1:8080`, réglé en tête du
+La pile n'écoute qu'en HTTP, sur `HTTP_BIND:HTTP_PORT` (défaut `127.0.0.1:8003`, réglé en tête du
 `Makefile`). Le HTTPS est assuré par un **nginx** installé sur l'hôte, qui relaie vers ce port (voir
 [Configurer nginx](#configurer-nginx)). N'ouvrez dans le pare-feu que le port de nginx (443), pas
 celui de la pile.
@@ -68,7 +68,7 @@ Vérifiez :
 
 ```sh
 podman-compose ps                                          # 3 conteneurs « Up », db « healthy »
-curl http://127.0.0.1:8080/api/health                    # {"status":"ok"}
+curl http://127.0.0.1:8003/api/health                    # {"status":"ok"}
 ```
 
 !!! warning "Copiez les secrets hors de la machine"
@@ -94,7 +94,7 @@ server {
     client_max_body_size 1m;   # même limite que Caddy sur /api/*
 
     location / {
-        proxy_pass http://127.0.0.1:8080;
+        proxy_pass http://127.0.0.1:8003;
         proxy_set_header Host $host;
         proxy_set_header X-Forwarded-For $remote_addr;
         proxy_set_header X-Forwarded-Proto $scheme;

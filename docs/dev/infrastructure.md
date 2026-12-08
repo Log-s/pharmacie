@@ -21,7 +21,7 @@ l'utilisateur hôte (`/etc/subuid`). Aucun démon, aucun privilège root sur l'h
 - Image construite par `frontend/Containerfile` depuis la racine du dépôt (fichier d'exclusion
   `.containerignore`) : étape Node 24 qui compile le front (`npm ci && npm run build`), puis
   Caddy 2.11 avec le `Caddyfile` et le front dans `/srv`.
-- Écoute **8080** en HTTP dans le conteneur, publié sur `${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8080}`
+- Écoute **8080** en HTTP dans le conteneur, publié sur `${HTTP_BIND:-127.0.0.1}:${HTTP_PORT:-8003}`
   (`make up` les prend en tête du `Makefile`). Pas de TLS : nginx, sur l'hôte, termine le HTTPS
   et relaie vers ce port. Caddy conserve les `X-Forwarded-*` venus d'une adresse privée
   (`trusted_proxies static private_ranges`).
